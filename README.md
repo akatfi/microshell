@@ -1,105 +1,100 @@
 # Microshell
 
-Un mini shell simplifié écrit en C qui permet l'exécution de commandes avec support des pipes et du chaînage de commandes.
+A minimal shell written in C that executes commands, supports pipelines, and handles command sequencing.
 
-## Description
+## Overview
 
-Microshell est une implémentation minimaliste d'un shell Unix. Il permet d'exécuter des commandes système, de les enchaîner avec des pipes (`|`) ou des points-virgules (`;`), et inclut une commande intégrée `cd`.
+Microshell is a small Unix-like shell implementation. It runs external commands, chains them with pipes (`|`) or semicolons (`;`), and includes a built-in `cd` command.
 
-## Fonctionnalités
+## Features
 
-### Commandes supportées
-- **Exécution de commandes système** : Exécute n'importe quelle commande disponible via `execve`
-- **Commande intégrée `cd`** : Changement de répertoire
-- **Pipes (`|`)** : Redirige la sortie standard d'une commande vers l'entrée standard de la suivante
-- **Séparateur (`;`)** : Exécute les commandes séquentiellement
+### Supported behavior
+- **External command execution**: Runs any executable through `execve`.
+- **Built-in `cd`**: Changes the current working directory.
+- **Pipes (`|`)**: Redirects stdout of one command to stdin of the next.
+- **Semicolons (`;`)**: Executes commands sequentially.
 
-### Gestion des processus
-- Utilise `fork()` pour créer des processus enfants
-- Utilise `pipe()` pour la communication inter-processus
-- Attend la fin des processus avec `waitpid()`
+### Process management
+- Uses `fork()` to spawn child processes.
+- Uses `pipe()` for inter-process communication.
+- Uses `waitpid()` to synchronize command execution.
 
-## Compilation
+## Build
 
 ```bash
 gcc -Wall -Wextra -Werror microshell.c -o microshell
 ```
 
-## Utilisation
+## Usage
 
 ```bash
-./microshell [commande1] [args...] [séparateur] [commande2] [args...] ...
+./microshell [command1] [args...] [separator] [command2] [args...] ...
 ```
 
-### Exemples
+## Examples
 
-**Exécution simple :**
+Simple command:
 ```bash
 ./microshell /bin/ls -l
 ```
 
-**Enchaînement avec point-virgule :**
+Sequential commands with semicolon:
 ```bash
 ./microshell /bin/ls -l ";" /bin/echo "Done"
 ```
 
-**Utilisation de pipes :**
+Pipe usage:
 ```bash
 ./microshell /bin/ls "|" /usr/bin/grep microshell
 ```
 
-**Combinaison de pipes et séparateurs :**
+Pipes and semicolons together:
 ```bash
-./microshell /bin/ls "|" /usr/bin/grep .c ";" /bin/echo "Fichiers C trouvés"
+./microshell /bin/ls "|" /usr/bin/grep .c ";" /bin/echo "C files found"
 ```
 
-**Commande cd intégrée :**
+Built-in `cd`:
 ```bash
 ./microshell cd /tmp ";" /bin/pwd
 ```
 
-## Structure du code
+## Code structure
 
-### Types de données
-- **`t_shell`** : Structure représentant une commande avec ses arguments et son mode d'exécution
-  - `cmds` : Tableau de chaînes de caractères (commande et arguments)
-  - `wait` : Indicateur pour savoir si on doit attendre la fin de l'exécution (1) ou utiliser un pipe (0)
-  - `next` : Pointeur vers la commande suivante dans la liste chaînée
+### Data structure
+- **`t_shell`**: Linked-list node that represents one command.
+  - `cmds`: Command and arguments as a NULL-terminated string array.
+  - `wait`: Execution mode (`1` = wait for completion, `0` = pipe to next command).
+  - `next`: Pointer to the next command.
 
-### Fonctions principales
+### Main functions
+- **`return_shell()`**: Parses arguments and builds the linked list of commands.
+- **`execut_cmd()`**: Executes commands with pipe and wait handling.
+- **`ft_cd()`**: Implements the built-in `cd` command.
+- **`ft_put_error()`**: Writes error messages to stderr.
 
-- **`return_shell()`** : Parse les arguments et construit une liste chaînée de commandes
-- **`execut_cmd()`** : Exécute la liste de commandes avec gestion des pipes et de l'attente
-- **`ft_cd()`** : Implémentation de la commande intégrée `cd`
-- **`ft_put_error()`** : Affiche les messages d'erreur sur stderr
+## Error handling
 
-## Gestion des erreurs
-
-Le programme gère plusieurs types d'erreurs :
-- **`error: cd: bad arguments`** : Arguments invalides pour la commande `cd`
-- **`error: cd: cannot change directory to [path]`** : Impossible de changer vers le répertoire spécifié
-- **`error: cannot execute [command]`** : Impossible d'exécuter la commande
+The program handles these common errors:
+- **`error: cd: bad arguments`**: Invalid argument count for `cd`.
+- **`error: cd: cannot change directory to [path]`**: Failed directory change.
+- **`error: cannot execute [command]`**: Command execution failed.
 
 ## Limitations
 
-- Pas de support des redirections (`>`, `<`, `>>`)
-- Pas de gestion des variables d'environnement
-- Pas de support des guillemets pour les arguments contenant des espaces
-- Pas d'expansion de glob (`*`, `?`)
-- Pas d'historique de commandes
-- Nécessite des chemins absolus pour les commandes (ex: `/bin/ls` au lieu de `ls`)
+- No redirection support (`>`, `<`, `>>`).
+- No environment variable expansion.
+- No quote-aware argument parsing for grouped strings.
+- No glob expansion (`*`, `?`).
+- No command history.
+- Commands generally need explicit paths (for example `/bin/ls` instead of `ls`).
 
-## Notes techniques
+## Technical notes
 
-- Les pipes et séparateurs doivent être des arguments séparés (espaces autour)
-- La commande `cd` est la seule commande intégrée
-- Les processus enfants sont créés pour toutes les commandes sauf `cd`
-- Le shell attend la fin de toutes les commandes avant de se terminer
+- Pipes and separators must be provided as separate arguments.
+- `cd` is the only built-in command.
+- Child processes are used for executable commands.
+- The shell waits for all running commands before exiting.
 
-## Auteur
+## Author
 
-Projet éducatif pour comprendre le fonctionnement des shells Unix et la gestion des processus.
-
-## Licence
-
-Ce code est fourni à des fins éducatives.
+Educational project focused on Unix shell behavior and process management.
